@@ -1,5 +1,9 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/shore_props.tscn" id="shore_props"]
+
+[ext_resource type="Script" path="res://visuals.gd" id="visuals"]
+
 [ext_resource type="Script" path="res://terrain_profile.gd" id="profile_script"]
 
 [ext_resource type="PackedScene" path="res://scenes/chunk.tscn" id="chunk"]
@@ -68,6 +72,11 @@ subdivide_width = 80
 subdivide_depth = 80
 
 [node name="World" type="Node3D" unique_id=846398780]
+
+[node name="ShoreProps" parent="." instance=ExtResource("shore_props")]
+
+[node name="VisualSettings" type="Node3D" parent="."]
+script = ExtResource("visuals")
 
 [node name="TerrainProfile" type="Marker3D" parent="."]
 script = ExtResource("profile_script")

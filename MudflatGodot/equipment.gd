@@ -70,15 +70,11 @@ func clear_catch() -> void:
 func refresh_contents(kinds: Array[int]) -> void:
 	for child in $LeftHand/Bucket/Contents.get_children():
 		child.free()
-	for i in range(mini(kinds.size(),20)):
-		var catch_mesh := SphereMesh.new()
-		catch_mesh.radius = 0.032
-		catch_mesh.height = 0.04
-		var item := MeshInstance3D.new()
-		item.mesh = catch_mesh
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = game.COLORS[kinds[i]]
-		item.material_override = mat
+	# Small representative sample, not a mesh per stored item.
+	for i in range(mini(kinds.size(),6)):
+		var item: Node3D = game.CREATURE_SCENES[kinds[i]].instantiate()
 		$LeftHand/Bucket/Contents.add_child(item)
+		item.scale = Vector3.ONE*0.36
 		var angle := float(i)*2.4
-		item.position = Vector3(cos(angle)*0.115,float(i/8)*0.035,sin(angle)*0.115)
+		item.rotation.y = angle
+		item.position = Vector3(cos(angle)*0.09,float(i/3)*0.035,sin(angle)*0.09)

@@ -1,4 +1,6 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Material" path="res://mud.tres" id="mud"]
 
 [ext_resource type="Script" path="res://voxel_chunk.gd" id="voxel"]
 
@@ -22,7 +24,7 @@ script = ExtResource("voxel")
 
 [node name="Surface" type="MeshInstance3D" parent="."]
 mesh = SubResource("SurfaceMesh")
-material_override = SubResource("Mud")
+material_override = ExtResource("mud")
 
 [node name="DigSpot" type="Node3D" parent="."]
 position = Vector3(0, 0.06, 0)

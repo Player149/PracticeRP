@@ -1,0 +1,52 @@
+[gd_resource type="Theme" load_steps=5 format=3]
+
+[sub_resource type="StyleBoxFlat" id="panel"]
+bg_color = Color(0.04, 0.10, 0.12, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.34, 0.48, 0.46, 0.7)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_left = 12
+corner_radius_bottom_right = 12
+content_margin_left = 20.0
+content_margin_top = 16.0
+content_margin_right = 20.0
+content_margin_bottom = 16.0
+
+[sub_resource type="StyleBoxFlat" id="button"]
+bg_color = Color(0.14, 0.27, 0.28, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+[sub_resource type="StyleBoxFlat" id="hover"]
+bg_color = Color(0.25, 0.40, 0.39, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+[sub_resource type="StyleBoxFlat" id="fill"]
+bg_color = Color(0.74, 0.79, 0.59, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[resource]
+default_font_size = 18
+Label/colors/font_color = Color(0.94, 0.95, 0.88, 1)
+Label/colors/font_shadow_color = Color(0.02, 0.04, 0.04, 0.9)
+Label/constants/shadow_offset_x = 1
+Label/constants/shadow_offset_y = 2
+Button/styles/normal = SubResource("button")
+Button/styles/hover = SubResource("hover")
+Button/styles/pressed = SubResource("hover")
+Button/styles/focus = SubResource("hover")
+PanelContainer/styles/panel = SubResource("panel")
+ProgressBar/styles/background = SubResource("button")
+ProgressBar/styles/fill = SubResource("fill")

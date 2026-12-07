@@ -4,6 +4,7 @@ const DAY_SECONDS := 180.0
 @export var save_path := "user://mudflat_save.json"
 const SPECIES := ["바지락", "칠게", "낙지", "황금 조개"]
 const VALUES := [30, 50, 95, 400]
+const CREATURE_SCENES := [preload("res://scenes/creature_0.tscn"),preload("res://scenes/creature_1.tscn"),preload("res://scenes/creature_2.tscn"),preload("res://scenes/creature_3.tscn")]
 const COLORS := [Color("dcc8a6"), Color("c76d49"), Color("945d7f"), Color("ffd365")]
 var day := 1
 var money := 0
@@ -108,7 +109,7 @@ func _new_field() -> void:
 			var decorations := chunk.get_node("Decorations")
 			for child in decorations.get_children():
 				child.free()
-			chunk.get_node("Surface").material_override = _material([Color("84705a"),Color("696459"),Color("647267")][terrain])
+			chunk.get_node("Surface").material_override = preload("res://mud.tres")
 			for j in range(3):
 				var p := Vector3(rng.randf_range(-1.4,1.4),0,rng.randf_range(-1.4,1.4))
 				p.y = chunk.ground_y(chunk.global_position.z+p.z,chunk.global_position.x+p.x)-chunk.global_position.y
@@ -240,13 +241,8 @@ func _apply_dig() -> void:
 		tween.tween_property(dirt,"position:y",0.04,0.2)
 		tween.tween_callback(dirt.queue_free)
 	if s.hits >= 1 and s.kind >= 0 and not s.taken and not is_instance_valid(s.creature):
-		var creature := Node3D.new()
+		var creature: Node3D = CREATURE_SCENES[s.kind].instantiate()
 		s.node.add_child(creature)
-		_sphere(creature,Vector3(0,0.12,0),Vector3(0.32,0.2,0.27),COLORS[s.kind])
-		if s.kind == 1 or s.kind == 2:
-			for j in range(8):
-				var angle := float(j)/8*TAU
-				_sphere(creature,Vector3(cos(angle)*0.22,0.06,sin(angle)*0.22),Vector3(0.2,0.06,0.08),COLORS[s.kind])
 		s.creature = creature
 		_message("%s 발견! E로 주워주세요." % SPECIES[s.kind])
 

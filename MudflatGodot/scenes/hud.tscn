@@ -1,8 +1,11 @@
 [gd_scene format=3]
 
+[ext_resource type="Theme" path="res://coastal_theme.tres" id="coastal"]
+
 [node name="HUD" type="CanvasLayer" unique_id=385416226]
 
 [node name="Layout" type="Control" parent="." unique_id=1983984220]
+theme = ExtResource("coastal")
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
