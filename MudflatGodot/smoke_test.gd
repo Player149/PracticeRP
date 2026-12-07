@@ -11,7 +11,7 @@ func run() -> void:
 	game.bag.clear()
 	game.money = 0
 	game.level = 0
-	assert(game.spots.size() == 61)
+	assert(game.spots.size() == 81)
 	game.target = 0
 	for hit in range(3):
 		game.cooldown = 0
@@ -34,7 +34,25 @@ func run() -> void:
 	game._shop_action("다음 날 (가방 유지)")
 	assert(game.day == before + 1 and game.bag.size() == 1)
 	assert(game.remaining == game.DAY_SECONDS)
-	print("PASS: 61 zones, digging, pickup, duplicate guard, sale, upgrades, next day")
+	game.paused = false
+	game.player.position = Vector3(0,0.4,21)
+	for i in range(60):
+		await physics_frame
+	assert(game.player.is_on_floor())
+	var event := InputEventAction.new()
+	event.action = "jump"
+	event.pressed = true
+	game.player._unhandled_input(event)
+	assert(game.player.velocity.y == game.player.jump_velocity)
+	for i in range(8):
+		await physics_frame
+	assert(not game.player.is_on_floor())
+	game.player._unhandled_input(event)
+	assert(game.player.velocity.y < game.player.jump_velocity)
+	for i in range(90):
+		await physics_frame
+	assert(game.player.is_on_floor())
+	print("PASS: 81 square zones, digging, sale, upgrades, next day, jump, no air jump, landing")
 	game.queue_free()
 	await process_frame
 	quit()

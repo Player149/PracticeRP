@@ -1,0 +1,30 @@
+[gd_scene load_steps=5 format=3]
+
+[sub_resource type="BoxMesh" id="SurfaceMesh"]
+size = Vector3(4.5, 0.035, 4.5)
+
+[sub_resource type="StandardMaterial3D" id="Mud"]
+albedo_color = Color(0.52, 0.44, 0.35, 1)
+
+[sub_resource type="SphereMesh" id="HoleMesh"]
+radius = 0.5
+height = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Dark"]
+albedo_color = Color(0.15, 0.17, 0.15, 1)
+
+[node name="Chunk" type="Node3D"]
+
+[node name="Decorations" type="Node3D" parent="."]
+
+[node name="Surface" type="MeshInstance3D" parent="."]
+mesh = SubResource("SurfaceMesh")
+material_override = SubResource("Mud")
+
+[node name="DigSpot" type="Node3D" parent="."]
+position = Vector3(0, 0.06, 0)
+
+[node name="Hole" type="MeshInstance3D" parent="DigSpot"]
+scale = Vector3(0.14, 0.035, 0.14)
+mesh = SubResource("HoleMesh")
+material_override = SubResource("Dark")

@@ -1,0 +1,31 @@
+extends CharacterBody3D
+
+@export var walk_speed := 4.5
+@export var water_speed := 2.8
+@export var jump_velocity := 6.0
+@export var gravity := 20.0
+@export var mouse_sensitivity := 0.002
+@onready var camera: Camera3D = $Camera3D
+
+func _unhandled_input(event: InputEvent) -> void:
+	if get_parent().paused:
+		return
+	if event is InputEventMouseMotion:
+		rotation.y -= event.relative.x * mouse_sensitivity
+		camera.rotation.x = clampf(camera.rotation.x-event.relative.y*mouse_sensitivity,-1.45,1.3)
+	if event.is_action_pressed("jump") and is_on_floor():
+		velocity.y = jump_velocity
+
+func _physics_process(delta: float) -> void:
+	if get_parent().paused:
+		return
+	var axis := Input.get_vector("move_left","move_right","move_forward","move_back")
+	var direction := basis * Vector3(axis.x,0,axis.y)
+	var speed := walk_speed if get_parent().water.position.y < 0.08 else water_speed
+	velocity.x = direction.x * speed
+	velocity.z = direction.z * speed
+	if not is_on_floor():
+		velocity.y -= gravity * delta
+	move_and_slide()
+	position.x = clampf(position.x,-24,24)
+	position.z = clampf(position.z,-24,24)

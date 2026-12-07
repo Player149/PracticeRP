@@ -1,0 +1,104 @@
+[gd_scene format=3]
+
+[node name="HUD" type="CanvasLayer" unique_id=385416226]
+
+[node name="Layout" type="Control" parent="." unique_id=1983984220]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Stats" type="Label" parent="Layout" unique_id=1380271602]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 24.0
+offset_bottom = 20.0
+theme_override_font_sizes/font_size = 24
+
+[node name="Hint" type="Label" parent="Layout" unique_id=2015863695]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -320.5
+offset_top = -123.0
+offset_right = 319.5
+offset_bottom = -63.0
+horizontal_alignment = 1
+
+[node name="Crosshair" type="Label" parent="Layout" unique_id=949279588]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -5.0
+offset_top = -11.5
+offset_right = 5.0
+offset_bottom = 11.5
+text = "+"
+
+[node name="Notice" type="Label" parent="Layout" unique_id=730040792]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 130.0
+offset_right = 24.0
+offset_bottom = 130.0
+theme_override_colors/font_color = Color(1, 0.8862745, 0.627451, 1)
+text = "작은 구멍을 내려다보고 좌클릭으로 파세요. E로 생물을 줍습니다."
+
+[node name="TideProgress" type="ProgressBar" parent="Layout" unique_id=1886603395]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 95.0
+offset_right = 324.0
+offset_bottom = 122.0
+show_percentage = false
+
+[node name="Shop" type="PanelContainer" parent="Layout" unique_id=73038403]
+visible = false
+custom_minimum_size = Vector2(480, 400)
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = -230.0
+offset_right = -240.0
+offset_bottom = -230.0
+
+[node name="Content" type="VBoxContainer" parent="Layout/Shop" unique_id=1999468103]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Summary" type="Label" parent="Layout/Shop/Content" unique_id=411362836]
+layout_mode = 2
+
+[node name="Sell" type="Button" parent="Layout/Shop/Content" unique_id=417812499]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "채집물 전부 판매"
+
+[node name="ShovelUpgrade" type="Button" parent="Layout/Shop/Content" unique_id=253747317]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "삽 강화"
+
+[node name="BagUpgrade" type="Button" parent="Layout/Shop/Content" unique_id=1391084123]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "가방 +5칸"
+
+[node name="NextDay" type="Button" parent="Layout/Shop/Content" unique_id=949452309]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "다음 날 (가방 유지)"
+
+[node name="Close" type="Button" parent="Layout/Shop/Content" unique_id=379165766]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "돌아가기"

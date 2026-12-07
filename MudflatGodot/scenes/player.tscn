@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://player.gd" id="1_player"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_u8vuu"]
+radius = 0.3
+height = 1.7
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3vyb7"]
+albedo_color = Color(0.5058824, 0.34117648, 0.20784314, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_g2els"]
+size = Vector3(0.055, 0.85, 0.055)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qhqgy"]
+albedo_color = Color(0.60784316, 0.6862745, 0.6901961, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_dqkch"]
+size = Vector3(0.24, 0.3, 0.045)
+
+[node name="Player" type="CharacterBody3D" unique_id=2060895165]
+script = ExtResource("1_player")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 21)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1301493681]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("CapsuleShape3D_u8vuu")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1586872055]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+current = true
+
+[node name="Shovel" type="Node3D" parent="Camera3D" unique_id=1295379022]
+transform = Transform3D(0.9396926, 0.34202012, 0, -0.34202012, 0.9396926, 0, 0, 0, 1, 0.48, -0.45, -0.8)
+
+[node name="Handle" type="MeshInstance3D" parent="Camera3D/Shovel" unique_id=352333935]
+material_override = SubResource("StandardMaterial3D_3vyb7")
+mesh = SubResource("BoxMesh_g2els")
+
+[node name="Blade" type="MeshInstance3D" parent="Camera3D/Shovel" unique_id=406082896]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.48, 0)
+material_override = SubResource("StandardMaterial3D_qhqgy")
+mesh = SubResource("BoxMesh_dqkch")

@@ -1,0 +1,369 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/chunk.tscn" id="chunk"]
+
+[ext_resource type="Shader" path="res://water.gdshader" id="1_nnsk1"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_rwgxs"]
+sky_top_color = Color(0.25490198, 0.49411765, 0.61960787, 1)
+sky_horizon_color = Color(0.8901961, 0.84313726, 0.7176471, 1)
+
+[sub_resource type="Sky" id="Sky_4wyf3"]
+sky_material = SubResource("ProceduralSkyMaterial_rwgxs")
+
+[sub_resource type="Environment" id="Environment_k0juu"]
+background_mode = 2
+sky = SubResource("Sky_4wyf3")
+ambient_light_source = 2
+ambient_light_color = Color(0.7411765, 0.8117647, 0.81960785, 1)
+ambient_light_energy = 0.65
+tonemap_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_71j4m"]
+albedo_color = Color(0.45882353, 0.38039216, 0.30588236, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_qfnet"]
+size = Vector3(64, 0.6, 64)
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_i7141"]
+data = PackedVector3Array(-32, 0.29999998, 32, 32, 0.29999998, 32, -32, -0.29999998, 32, 32, 0.29999998, 32, 32, -0.29999998, 32, -32, -0.29999998, 32, 32, 0.29999998, -32, -32, 0.29999998, -32, 32, -0.29999998, -32, -32, 0.29999998, -32, -32, -0.29999998, -32, 32, -0.29999998, -32, 32, 0.29999998, 32, 32, 0.29999998, -32, 32, -0.29999998, 32, 32, 0.29999998, -32, 32, -0.29999998, -32, 32, -0.29999998, 32, -32, 0.29999998, -32, -32, 0.29999998, 32, -32, -0.29999998, -32, -32, 0.29999998, 32, -32, -0.29999998, 32, -32, -0.29999998, -32, 32, 0.29999998, 32, -32, 0.29999998, 32, 32, 0.29999998, -32, -32, 0.29999998, 32, -32, 0.29999998, -32, 32, 0.29999998, -32, -32, -0.29999998, 32, 32, -0.29999998, 32, -32, -0.29999998, -32, 32, -0.29999998, 32, 32, -0.29999998, -32, -32, -0.29999998, -32)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4mrxx"]
+albedo_color = Color(0.6901961, 0.6156863, 0.45882353, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_7r4gi"]
+size = Vector3(18, 0.3, 10)
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_w7kh3"]
+data = PackedVector3Array(-9, 0.14999999, 5, 9, 0.14999999, 5, -9, -0.14999999, 5, 9, 0.14999999, 5, 9, -0.14999999, 5, -9, -0.14999999, 5, 9, 0.14999999, -5, -9, 0.14999999, -5, 9, -0.14999999, -5, -9, 0.14999999, -5, -9, -0.14999999, -5, 9, -0.14999999, -5, 9, 0.14999999, 5, 9, 0.14999999, -5, 9, -0.14999999, 5, 9, 0.14999999, -5, 9, -0.14999999, -5, 9, -0.14999999, 5, -9, 0.14999999, -5, -9, 0.14999999, 5, -9, -0.14999999, -5, -9, 0.14999999, 5, -9, -0.14999999, 5, -9, -0.14999999, -5, 9, 0.14999999, 5, -9, 0.14999999, 5, 9, 0.14999999, -5, -9, 0.14999999, 5, -9, 0.14999999, -5, 9, 0.14999999, -5, -9, -0.14999999, 5, 9, -0.14999999, 5, -9, -0.14999999, -5, 9, -0.14999999, 5, 9, -0.14999999, -5, -9, -0.14999999, -5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e3hyu"]
+albedo_color = Color(0.16862746, 0.34901962, 0.38039216, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_q5onr"]
+size = Vector3(5, 3, 3)
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_jhx03"]
+data = PackedVector3Array(-2.5, 1.5, 1.5, 2.5, 1.5, 1.5, -2.5, -1.5, 1.5, 2.5, 1.5, 1.5, 2.5, -1.5, 1.5, -2.5, -1.5, 1.5, 2.5, 1.5, -1.5, -2.5, 1.5, -1.5, 2.5, -1.5, -1.5, -2.5, 1.5, -1.5, -2.5, -1.5, -1.5, 2.5, -1.5, -1.5, 2.5, 1.5, 1.5, 2.5, 1.5, -1.5, 2.5, -1.5, 1.5, 2.5, 1.5, -1.5, 2.5, -1.5, -1.5, 2.5, -1.5, 1.5, -2.5, 1.5, -1.5, -2.5, 1.5, 1.5, -2.5, -1.5, -1.5, -2.5, 1.5, 1.5, -2.5, -1.5, 1.5, -2.5, -1.5, -1.5, 2.5, 1.5, 1.5, -2.5, 1.5, 1.5, 2.5, 1.5, -1.5, -2.5, 1.5, 1.5, -2.5, 1.5, -1.5, 2.5, 1.5, -1.5, -2.5, -1.5, 1.5, 2.5, -1.5, 1.5, -2.5, -1.5, -1.5, 2.5, -1.5, 1.5, 2.5, -1.5, -1.5, -2.5, -1.5, -1.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o8fc1"]
+albedo_color = Color(0.70980394, 0.40784314, 0.3019608, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_xo05s"]
+size = Vector3(6, 0.3, 4)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dss4m"]
+render_priority = 0
+shader = ExtResource("1_nnsk1")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_7t5mc"]
+size = Vector2(160, 160)
+subdivide_width = 80
+subdivide_depth = 80
+
+[node name="World" type="Node3D" unique_id=846398780]
+
+[node name="Environment" type="WorldEnvironment" parent="." unique_id=1375039800]
+environment = SubResource("Environment_k0juu")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1945744608]
+transform = Transform3D(0.81915206, 0.32898995, -0.4698463, 0, 0.81915206, 0.57357645, 0.57357645, -0.46984634, 0.6710101, 0, 0, 0)
+light_color = Color(1, 0.8784314, 0.6862745, 1)
+light_energy = 1.6
+shadow_enabled = true
+
+[node name="Ground" type="MeshInstance3D" parent="." unique_id=189261810]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+material_override = SubResource("StandardMaterial3D_71j4m")
+mesh = SubResource("BoxMesh_qfnet")
+
+[node name="Body" type="StaticBody3D" parent="Ground" unique_id=1227609602]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground/Body" unique_id=1060840235]
+shape = SubResource("ConcavePolygonShape3D_i7141")
+
+[node name="Shore" type="MeshInstance3D" parent="." unique_id=1555973465]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 25)
+material_override = SubResource("StandardMaterial3D_4mrxx")
+mesh = SubResource("BoxMesh_7r4gi")
+
+[node name="Body" type="StaticBody3D" parent="Shore" unique_id=430678824]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Shore/Body" unique_id=1819663775]
+shape = SubResource("ConcavePolygonShape3D_w7kh3")
+
+[node name="ShopBuilding" type="MeshInstance3D" parent="." unique_id=1481974613]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 27)
+material_override = SubResource("StandardMaterial3D_e3hyu")
+mesh = SubResource("BoxMesh_q5onr")
+
+[node name="Body" type="StaticBody3D" parent="ShopBuilding" unique_id=1276468894]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ShopBuilding/Body" unique_id=335400337]
+shape = SubResource("ConcavePolygonShape3D_jhx03")
+
+[node name="Roof" type="MeshInstance3D" parent="." unique_id=649263412]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, 27)
+material_override = SubResource("StandardMaterial3D_o8fc1")
+mesh = SubResource("BoxMesh_xo05s")
+
+[node name="ShopSign" type="Label3D" parent="." unique_id=1172784721]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 2.2, 25.4)
+pixel_size = 0.006
+text = "갯마을 매입소
+F · 판매 / 장비 / 다음 날"
+font_size = 64
+
+[node name="Water" type="MeshInstance3D" parent="." unique_id=1462867632]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
+material_override = SubResource("ShaderMaterial_dss4m")
+mesh = SubResource("PlaneMesh_7t5mc")
+
+[node name="Field" type="Node3D" parent="." unique_id=1631381402]
+
+[node name="Chunk_0_0" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-18, 0.01, -18)
+
+[node name="Chunk_0_1" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-18, 0.01, -13.5)
+
+[node name="Chunk_0_2" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-18, 0.01, -9)
+
+[node name="Chunk_0_3" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-18, 0.01, -4.5)
+
+[node name="Chunk_0_4" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-18, 0.01, 0)
+
+[node name="Chunk_0_5" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-18, 0.01, 4.5)
+
+[node name="Chunk_0_6" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-18, 0.01, 9)
+
+[node name="Chunk_0_7" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-18, 0.01, 13.5)
+
+[node name="Chunk_0_8" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-18, 0.01, 18)
+
+[node name="Chunk_1_0" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-13.5, 0.01, -18)
+
+[node name="Chunk_1_1" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-13.5, 0.01, -13.5)
+
+[node name="Chunk_1_2" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-13.5, 0.01, -9)
+
+[node name="Chunk_1_3" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-13.5, 0.01, -4.5)
+
+[node name="Chunk_1_4" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-13.5, 0.01, 0)
+
+[node name="Chunk_1_5" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-13.5, 0.01, 4.5)
+
+[node name="Chunk_1_6" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-13.5, 0.01, 9)
+
+[node name="Chunk_1_7" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-13.5, 0.01, 13.5)
+
+[node name="Chunk_1_8" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-13.5, 0.01, 18)
+
+[node name="Chunk_2_0" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-9, 0.01, -18)
+
+[node name="Chunk_2_1" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-9, 0.01, -13.5)
+
+[node name="Chunk_2_2" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-9, 0.01, -9)
+
+[node name="Chunk_2_3" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-9, 0.01, -4.5)
+
+[node name="Chunk_2_4" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-9, 0.01, 0)
+
+[node name="Chunk_2_5" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-9, 0.01, 4.5)
+
+[node name="Chunk_2_6" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-9, 0.01, 9)
+
+[node name="Chunk_2_7" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-9, 0.01, 13.5)
+
+[node name="Chunk_2_8" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-9, 0.01, 18)
+
+[node name="Chunk_3_0" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-4.5, 0.01, -18)
+
+[node name="Chunk_3_1" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-4.5, 0.01, -13.5)
+
+[node name="Chunk_3_2" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-4.5, 0.01, -9)
+
+[node name="Chunk_3_3" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-4.5, 0.01, -4.5)
+
+[node name="Chunk_3_4" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-4.5, 0.01, 0)
+
+[node name="Chunk_3_5" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-4.5, 0.01, 4.5)
+
+[node name="Chunk_3_6" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-4.5, 0.01, 9)
+
+[node name="Chunk_3_7" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-4.5, 0.01, 13.5)
+
+[node name="Chunk_3_8" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(-4.5, 0.01, 18)
+
+[node name="Chunk_4_0" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(0, 0.01, -18)
+
+[node name="Chunk_4_1" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(0, 0.01, -13.5)
+
+[node name="Chunk_4_2" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(0, 0.01, -9)
+
+[node name="Chunk_4_3" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(0, 0.01, -4.5)
+
+[node name="Chunk_4_4" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(0, 0.01, 0)
+
+[node name="Chunk_4_5" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(0, 0.01, 4.5)
+
+[node name="Chunk_4_6" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(0, 0.01, 9)
+
+[node name="Chunk_4_7" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(0, 0.01, 13.5)
+
+[node name="Chunk_4_8" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(0, 0.01, 18)
+
+[node name="Chunk_5_0" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(4.5, 0.01, -18)
+
+[node name="Chunk_5_1" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(4.5, 0.01, -13.5)
+
+[node name="Chunk_5_2" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(4.5, 0.01, -9)
+
+[node name="Chunk_5_3" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(4.5, 0.01, -4.5)
+
+[node name="Chunk_5_4" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(4.5, 0.01, 0)
+
+[node name="Chunk_5_5" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(4.5, 0.01, 4.5)
+
+[node name="Chunk_5_6" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(4.5, 0.01, 9)
+
+[node name="Chunk_5_7" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(4.5, 0.01, 13.5)
+
+[node name="Chunk_5_8" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(4.5, 0.01, 18)
+
+[node name="Chunk_6_0" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(9, 0.01, -18)
+
+[node name="Chunk_6_1" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(9, 0.01, -13.5)
+
+[node name="Chunk_6_2" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(9, 0.01, -9)
+
+[node name="Chunk_6_3" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(9, 0.01, -4.5)
+
+[node name="Chunk_6_4" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(9, 0.01, 0)
+
+[node name="Chunk_6_5" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(9, 0.01, 4.5)
+
+[node name="Chunk_6_6" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(9, 0.01, 9)
+
+[node name="Chunk_6_7" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(9, 0.01, 13.5)
+
+[node name="Chunk_6_8" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(9, 0.01, 18)
+
+[node name="Chunk_7_0" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(13.5, 0.01, -18)
+
+[node name="Chunk_7_1" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(13.5, 0.01, -13.5)
+
+[node name="Chunk_7_2" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(13.5, 0.01, -9)
+
+[node name="Chunk_7_3" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(13.5, 0.01, -4.5)
+
+[node name="Chunk_7_4" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(13.5, 0.01, 0)
+
+[node name="Chunk_7_5" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(13.5, 0.01, 4.5)
+
+[node name="Chunk_7_6" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(13.5, 0.01, 9)
+
+[node name="Chunk_7_7" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(13.5, 0.01, 13.5)
+
+[node name="Chunk_7_8" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(13.5, 0.01, 18)
+
+[node name="Chunk_8_0" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(18, 0.01, -18)
+
+[node name="Chunk_8_1" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(18, 0.01, -13.5)
+
+[node name="Chunk_8_2" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(18, 0.01, -9)
+
+[node name="Chunk_8_3" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(18, 0.01, -4.5)
+
+[node name="Chunk_8_4" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(18, 0.01, 0)
+
+[node name="Chunk_8_5" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(18, 0.01, 4.5)
+
+[node name="Chunk_8_6" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(18, 0.01, 9)
+
+[node name="Chunk_8_7" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(18, 0.01, 13.5)
+
+[node name="Chunk_8_8" parent="Field" instance=ExtResource("chunk")]
+position = Vector3(18, 0.01, 18)

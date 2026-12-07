@@ -33,9 +33,21 @@ var rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	_load_save()
-	_build_world()
-	_build_player()
-	_build_ui()
+	player = $Player
+	camera = $Player/Camera3D
+	shovel = $Player/Camera3D/Shovel
+	water = $World/Water
+	field = $World/Field
+	hud = $HUD/Layout/Stats
+	hint = $HUD/Layout/Hint
+	notice = $HUD/Layout/Notice
+	progress = $HUD/Layout/TideProgress
+	menu = $HUD/Layout/Shop
+	shop_text = $HUD/Layout/Shop/Content/Summary
+	var actions := ["채집물 전부 판매", "삽 강화", "가방 +5칸", "다음 날 (가방 유지)", "돌아가기"]
+	var buttons := ["Sell", "ShovelUpgrade", "BagUpgrade", "NextDay", "Close"]
+	for i in range(buttons.size()):
+		menu.get_node("Content/" + buttons[i]).pressed.connect(_shop_action.bind(actions[i]))
 	_new_field()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_message("작은 구멍을 내려다보고 좌클릭으로 파세요. E로 생물을 줍습니다.")
@@ -72,156 +84,40 @@ func _sphere(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> MeshI
 	node.scale = size
 	return node
 
-func _build_world() -> void:
-	var env_node := WorldEnvironment.new()
-	var env := Environment.new()
-	env.background_mode = Environment.BG_SKY
-	var sky := Sky.new()
-	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color("417e9e")
-	sky_mat.sky_horizon_color = Color("e3d7b7")
-	sky.sky_material = sky_mat
-	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("bdcfd1")
-	env.ambient_light_energy = 0.65
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env_node.environment = env
-	add_child(env_node)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-35,-35,0)
-	sun.light_color = Color("ffe0af")
-	sun.light_energy = 1.6
-	sun.shadow_enabled = true
-	add_child(sun)
-	_box(self, Vector3(0,-0.3,0), Vector3(64,0.6,64), Color("75614e"), true)
-	_box(self, Vector3(0,0.15,25), Vector3(18,0.3,10), Color("b09d75"), true)
-	_box(self, Vector3(0,1.6,27), Vector3(5,3,3), Color("2b5961"), true)
-	_box(self, Vector3(0,3.3,27), Vector3(6,0.3,4), Color("b5684d"))
-	var sign := Label3D.new()
-	sign.text = "갯마을 매입소\nF · 판매 / 장비 / 다음 날"
-	sign.font_size = 64
-	sign.pixel_size = 0.006
-	sign.position = Vector3(0,2.2,25.4)
-	sign.rotation.y = PI
-	add_child(sign)
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(160,160)
-	plane.subdivide_width = 80
-	plane.subdivide_depth = 80
-	water = _mesh(self, plane, Vector3(0,-0.12,0), Color.WHITE)
-	var material := ShaderMaterial.new()
-	material.shader = preload("res://water.gdshader")
-	water.material_override = material
-	field = Node3D.new()
-	add_child(field)
-
-func _build_player() -> void:
-	player = CharacterBody3D.new()
-	add_child(player)
-	player.position = Vector3(0,1,21)
-	var collision := CollisionShape3D.new()
-	var capsule := CapsuleShape3D.new()
-	capsule.radius = 0.3
-	capsule.height = 1.7
-	collision.shape = capsule
-	collision.position.y = 0.85
-	player.add_child(collision)
-	camera = Camera3D.new()
-	camera.position.y = 1.55
-	camera.fov = 75
-	player.add_child(camera)
-	camera.current = true
-	shovel = Node3D.new()
-	camera.add_child(shovel)
-	shovel.position = Vector3(0.48,-0.45,-0.8)
-	shovel.rotation_degrees.z = -20
-	_box(shovel, Vector3.ZERO, Vector3(0.055,0.85,0.055), Color("815735"))
-	_box(shovel, Vector3(0,-0.48,0), Vector3(0.24,0.3,0.045), Color("9bafb0"))
-
 func _new_field() -> void:
-	for child in field.get_children():
-		child.free()
 	spots.clear()
 	rng.seed = day * 9047
 	for q in range(-4,5):
 		for r in range(-4,5):
-			if absi(q+r) > 4:
-				continue
-			var pos := Vector3(4.6*(q+r*0.5),0.01,4*r)
 			var terrain := rng.randi_range(0,2)
-			var tile := CylinderMesh.new()
-			tile.top_radius = 2.64
-			tile.bottom_radius = 2.64
-			tile.height = 0.035
-			tile.radial_segments = 6
-			_mesh(field,tile,pos,[Color("84705a"),Color("696459"),Color("647267")][terrain])
+			var chunk := field.get_node("Chunk_%d_%d" % [q+4,r+4])
+			var decorations := chunk.get_node("Decorations")
+			for child in decorations.get_children():
+				child.free()
+			chunk.get_node("Surface").material_override = _material([Color("84705a"),Color("696459"),Color("647267")][terrain])
 			for j in range(3):
-				var p := pos + Vector3(rng.randf_range(-1.4,1.4),0,rng.randf_range(-1.4,1.4))
+				var p := Vector3(rng.randf_range(-1.4,1.4),0,rng.randf_range(-1.4,1.4))
 				if terrain == 1:
-					_sphere(field,p+Vector3(0,0.1,0),Vector3(0.4,0.25,0.35),Color("505957"))
+					_sphere(decorations,p+Vector3(0,0.1,0),Vector3(0.4,0.25,0.35),Color("505957"))
 				elif terrain == 2:
-					_box(field,p+Vector3(0,0.14,0),Vector3(0.045,0.28,0.08),Color("415f4b"))
-			var spot := Node3D.new()
-			field.add_child(spot)
-			spot.position = pos + Vector3(rng.randf_range(-1,1),0.06,rng.randf_range(-1,1))
-			var hole := _sphere(spot,Vector3.ZERO,Vector3(0.14,0.035,0.14),Color("282d28"))
+					_box(decorations,p+Vector3(0,0.14,0),Vector3(0.045,0.28,0.08),Color("415f4b"))
+			var spot := chunk.get_node("DigSpot")
+			spot.position = Vector3(rng.randf_range(-1,1),0.06,rng.randf_range(-1,1))
+			spot.show()
+			for child in spot.get_children():
+				if child.name != "Hole":
+					child.free()
+			var hole := spot.get_node("Hole")
+			hole.scale = Vector3(0.14,0.035,0.14)
 			var kind: int = [1,0,2][terrain]
 			if day >= 3 and rng.randf() < 0.06:
 				kind = 3
 			spots.append({"node":spot,"hole":hole,"kind":kind,"hits":0,"creature":null,"taken":false,"terrain":terrain})
 	remaining = DAY_SECONDS
 	player.position = Vector3(0,0.5,21)
+	player.velocity = Vector3.ZERO
 	target = -1
 	cooldown = 0.0
-
-func _build_ui() -> void:
-	var layer := CanvasLayer.new()
-	add_child(layer)
-	var root := Control.new()
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer.add_child(root)
-	hud = Label.new()
-	hud.position = Vector2(24,20)
-	hud.add_theme_font_size_override("font_size",24)
-	root.add_child(hud)
-	hint = Label.new()
-	hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	hint.position += Vector2(-320,-100)
-	hint.size = Vector2(640,60)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	root.add_child(hint)
-	var cross := Label.new()
-	cross.text = "+"
-	cross.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	root.add_child(cross)
-	notice = Label.new()
-	notice.position = Vector2(24,130)
-	notice.add_theme_color_override("font_color",Color("ffe2a0"))
-	root.add_child(notice)
-	progress = ProgressBar.new()
-	progress.position = Vector2(24,95)
-	progress.size = Vector2(300,10)
-	progress.show_percentage = false
-	root.add_child(progress)
-	menu = PanelContainer.new()
-	menu.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	menu.position += Vector2(-240,-230)
-	menu.custom_minimum_size = Vector2(480,400)
-	root.add_child(menu)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation",16)
-	menu.add_child(column)
-	shop_text = Label.new()
-	column.add_child(shop_text)
-	for title in ["채집물 전부 판매","삽 강화","가방 +5칸","다음 날 (가방 유지)","돌아가기"]:
-		var button := Button.new()
-		button.text = title
-		button.custom_minimum_size.y = 44
-		column.add_child(button)
-		button.pressed.connect(_shop_action.bind(title))
-	menu.hide()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -238,24 +134,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_collect()
 	if paused:
 		return
-	if event is InputEventMouseMotion:
-		player.rotation.y -= event.relative.x * 0.002
-		camera.rotation.x = clampf(camera.rotation.x-event.relative.y*0.002,-1.45,1.3)
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		_dig()
-
-func _physics_process(delta: float) -> void:
-	if paused:
-		return
-	var axis := Vector2(float(Input.is_physical_key_pressed(KEY_D))-float(Input.is_physical_key_pressed(KEY_A)),float(Input.is_physical_key_pressed(KEY_S))-float(Input.is_physical_key_pressed(KEY_W)))
-	var direction := player.basis * Vector3(axis.x,0,axis.y).normalized()
-	var speed := 4.5 if water.position.y < 0.08 else 2.8
-	player.velocity.x = direction.x * speed
-	player.velocity.z = direction.z * speed
-	player.velocity.y -= 20.0 * delta
-	player.move_and_slide()
-	player.position.x = clampf(player.position.x,-24,24)
-	player.position.z = clampf(player.position.z,-24,24)
 
 func _process(delta: float) -> void:
 	if paused:
@@ -268,7 +148,7 @@ func _process(delta: float) -> void:
 	_find_target()
 	hud.text = "오늘의 갯벌  |  DAY %d\n%d원   ·   가방 %d/%d   ·   도감 %d/4   ·   삽 Lv.%d" % [day,money,bag.size(),capacity,discovered.size(),level+1]
 	progress.value = remaining/DAY_SECONDS*100.0
-	hint.text = "WASD 이동 · 마우스 시점 · F 매입소 · Esc 일시정지\n밀물까지 %d초" % int(remaining)
+	hint.text = "WASD 이동 · Space 점프 · 마우스 시점 · F 매입소 · Esc 일시정지\n밀물까지 %d초" % int(remaining)
 	if target >= 0:
 		var s: Dictionary = spots[target]
 		hint.text = "%s · %s" % [["진흙 / 게 흔적","자갈 / 조개 흔적","해초 / 낙지 흔적"][s.terrain],"E 줍기" if s.hits >= 3 else "좌클릭 파기 (%d/3)" % s.hits]
@@ -304,7 +184,7 @@ func _dig() -> void:
 	s.hits += 1
 	s.hole.scale = Vector3(0.14+s.hits*0.16,0.035,0.14+s.hits*0.16)
 	for i in range(7):
-		var dirt := _sphere(field,s.node.position,Vector3.ONE*0.075,Color("63503c"))
+		var dirt := _sphere(field,s.node.global_position,Vector3.ONE*0.075,Color("63503c"))
 		var tween := create_tween()
 		tween.tween_property(dirt,"position",dirt.position+Vector3(rng.randf_range(-0.6,0.6),0.6,rng.randf_range(-0.6,0.6)),0.15)
 		tween.tween_property(dirt,"position:y",0.04,0.2)
