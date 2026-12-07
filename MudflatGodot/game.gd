@@ -1,7 +1,7 @@
 extends Node3D
 
 const DAY_SECONDS := 180.0
-const SAVE_PATH := "user://mudflat_save.json"
+@export var save_path := "user://mudflat_save.json"
 const SPECIES := ["바지락", "칠게", "낙지", "황금 조개"]
 const VALUES := [30, 50, 95, 400]
 const COLORS := [Color("dcc8a6"), Color("c76d49"), Color("945d7f"), Color("ffd365")]
@@ -16,7 +16,8 @@ var elapsed := 0.0
 var cooldown := 0.0
 var player: CharacterBody3D
 var camera: Camera3D
-var shovel: Node3D
+var equipment: Node3D
+var action_target := -1
 var water: MeshInstance3D
 var field: Node3D
 var spots: Array[Dictionary] = []
@@ -35,7 +36,10 @@ func _ready() -> void:
 	_load_save()
 	player = $Player
 	camera = $Player/Camera3D
-	shovel = $Player/Camera3D/Shovel
+	equipment = $Player/Camera3D/Equipment
+	equipment.impact.connect(_apply_dig)
+	equipment.grasp.connect(_grasp_catch)
+	equipment.deposited.connect(_deposit_catch)
 	water = $World/Water
 	field = $World/Field
 	hud = $HUD/Layout/Stats
@@ -44,11 +48,12 @@ func _ready() -> void:
 	progress = $HUD/Layout/TideProgress
 	menu = $HUD/Layout/Shop
 	shop_text = $HUD/Layout/Shop/Content/Summary
-	var actions := ["채집물 전부 판매", "삽 강화", "가방 +5칸", "다음 날 (가방 유지)", "돌아가기"]
+	var actions := ["채집물 전부 판매", "호미 강화", "채집통 +5칸", "다음 날 (채집통 유지)", "돌아가기"]
 	var buttons := ["Sell", "ShovelUpgrade", "BagUpgrade", "NextDay", "Close"]
 	for i in range(buttons.size()):
 		menu.get_node("Content/" + buttons[i]).pressed.connect(_shop_action.bind(actions[i]))
 	_new_field()
+	equipment.refresh_contents(bag)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_message("작은 구멍을 내려다보고 좌클릭으로 파세요. E로 생물을 줍습니다.")
 
@@ -144,17 +149,16 @@ func _process(delta: float) -> void:
 	cooldown = maxf(0,cooldown-delta)
 	remaining = maxf(0,remaining-delta)
 	water.position.y = lerpf(-0.12,0.24,clampf((45.0-remaining)/45.0,0,1))
-	shovel.rotation.x = sin(clampf(cooldown/(0.65/(1+level*0.25)),0,1)*PI)*-0.8
 	_find_target()
-	hud.text = "오늘의 갯벌  |  DAY %d\n%d원   ·   가방 %d/%d   ·   도감 %d/4   ·   삽 Lv.%d" % [day,money,bag.size(),capacity,discovered.size(),level+1]
+	hud.text = "오늘의 갯벌  |  DAY %d\n%d원   ·   채집통 %d/%d   ·   도감 %d/4   ·   호미 Lv.%d" % [day,money,bag.size(),capacity,discovered.size(),level+1]
 	progress.value = remaining/DAY_SECONDS*100.0
-	hint.text = "WASD 이동 · Space 점프 · 마우스 시점 · F 매입소 · Esc 일시정지\n밀물까지 %d초" % int(remaining)
+	hint.text = "WASD 이동 · Space 점프 · Ctrl 웅크리기 · R 통 확인 · F 매입소 · Esc 일시정지\n밀물까지 %d초" % int(remaining)
 	if target >= 0:
 		var s: Dictionary = spots[target]
 		hint.text = "%s · %s" % [["진흙 / 게 흔적","자갈 / 조개 흔적","해초 / 낙지 흔적"][s.terrain],"E 줍기" if s.hits >= 3 else "좌클릭 파기 (%d/3)" % s.hits]
 	notice_time -= delta
 	notice.visible = notice_time > 0
-	if remaining <= 0:
+	if remaining <= 0 and not equipment.busy:
 		_message("밀물이 들어왔어요. 채집물은 보관됩니다. 매입소에서 다음 날을 시작하세요.")
 		player.position = Vector3(0,0.5,21)
 		_open_shop()
@@ -175,12 +179,20 @@ func _find_target() -> void:
 			target = i
 
 func _dig() -> void:
-	if target < 0 or cooldown > 0:
+	if target < 0 or cooldown > 0 or equipment.busy:
 		return
 	var s: Dictionary = spots[target]
 	if s.hits >= 3:
 		return
-	cooldown = 0.65/(1+level*0.25)
+	action_target = target
+	equipment.play_action("hoe",1+level*0.25)
+
+func _apply_dig() -> void:
+	if action_target < 0 or action_target >= spots.size():
+		return
+	var s: Dictionary = spots[action_target]
+	if s.hits >= 3 or s.taken:
+		return
 	s.hits += 1
 	s.hole.scale = Vector3(0.14+s.hits*0.16,0.035,0.14+s.hits*0.16)
 	for i in range(7):
@@ -197,32 +209,58 @@ func _dig() -> void:
 			for j in range(8):
 				var angle := float(j)/8*TAU
 				_sphere(creature,Vector3(cos(angle)*0.22,0.06,sin(angle)*0.22),Vector3(0.2,0.06,0.08),COLORS[s.kind])
-			s.creature = creature
+		s.creature = creature
 		_message("%s 발견! E로 주워주세요." % SPECIES[s.kind])
 
 func _collect() -> void:
-	if target < 0 or spots[target].hits < 3 or spots[target].taken:
+	if equipment.busy or target < 0 or spots[target].hits < 3 or spots[target].taken:
 		return
 	if bag.size() >= capacity:
-		_message("가방이 가득 찼어요. 매입소에서 판매하세요.")
+		_message("채집통이 가득 찼어요. 매입소에서 비워주세요.")
 		return
-	var s: Dictionary = spots[target]
+	action_target = target
+	equipment.play_action("pickup")
+
+func _grasp_catch() -> void:
+	if action_target < 0 or action_target >= spots.size():
+		return
+	var s: Dictionary = spots[action_target]
+	if s.taken:
+		return
+	equipment.clear_catch()
+	if is_instance_valid(s.creature):
+		var held: Node3D = s.creature.duplicate()
+		equipment.get_node("RightHand/HeldCatch").add_child(held)
+		held.position = Vector3.ZERO
+		held.scale = Vector3.ONE*0.5
+		s.creature.hide()
+
+func _deposit_catch() -> void:
+	if action_target < 0 or action_target >= spots.size():
+		return
+	var s: Dictionary = spots[action_target]
+	if s.taken:
+		return
 	bag.append(s.kind)
 	if not discovered.has(s.kind):
 		discovered.append(s.kind)
 	s.taken = true
 	s.node.hide()
-	_message("%s 채집 · 판매가 %d원" % [SPECIES[s.kind],VALUES[s.kind]])
+	equipment.clear_catch()
+	equipment.refresh_contents(bag)
+	_message("%s를 통에 담았어요 · 판매가 %d원" % [SPECIES[s.kind],VALUES[s.kind]])
 	_save()
 
 func _open_shop() -> void:
+	if equipment.busy:
+		return
 	paused = true
 	menu.show()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_update_shop()
 
 func _update_shop() -> void:
-	shop_text.text = "갯마을 매입소\n보유 %d원 · 가방 %d/%d\n삽 강화 %d원 / 가방 확장 %d원\n다음 날에도 미판매 생물은 유지됩니다." % [money,bag.size(),capacity,120+level*100,150+(capacity-10)*20]
+	shop_text.text = "갯마을 매입소\n보유 %d원 · 채집통 %d/%d\n호미 강화 %d원 / 채집통 확장 %d원\n다음 날에도 미판매 생물은 유지됩니다." % [money,bag.size(),capacity,120+level*100,150+(capacity-10)*20]
 
 func _shop_action(action: String) -> void:
 	match action:
@@ -230,21 +268,22 @@ func _shop_action(action: String) -> void:
 			for kind in bag:
 				money += VALUES[kind]
 			bag.clear()
-		"삽 강화":
+		"호미 강화":
 			if money >= 120+level*100:
 				money -= 120+level*100
 				level += 1
-		"가방 +5칸":
+		"채집통 +5칸":
 			if money >= 150+(capacity-10)*20:
 				money -= 150+(capacity-10)*20
 				capacity += 5
-		"다음 날 (가방 유지)":
+		"다음 날 (채집통 유지)":
 			day += 1
 			_new_field()
 			_close_shop()
 		"돌아가기":
 			if remaining > 0:
 				_close_shop()
+	equipment.refresh_contents(bag)
 	_update_shop()
 	_save()
 
@@ -258,14 +297,14 @@ func _message(text: String) -> void:
 	notice_time = 6.0
 
 func _save() -> void:
-	var file := FileAccess.open(SAVE_PATH,FileAccess.WRITE)
+	var file := FileAccess.open(save_path,FileAccess.WRITE)
 	if file:
 		file.store_string(JSON.stringify({"day":day,"money":money,"level":level,"capacity":capacity,"bag":bag,"discovered":discovered}))
 
 func _load_save() -> void:
-	if not FileAccess.file_exists(SAVE_PATH):
+	if not FileAccess.file_exists(save_path):
 		return
-	var data = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	var data = JSON.parse_string(FileAccess.get_file_as_string(save_path))
 	if not data is Dictionary:
 		return
 	day = maxi(1,int(data.get("day",1)))

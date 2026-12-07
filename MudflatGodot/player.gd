@@ -5,10 +5,13 @@ extends CharacterBody3D
 @export var jump_velocity := 6.0
 @export var gravity := 20.0
 @export var mouse_sensitivity := 0.002
+@export var crouch_eye_height := 0.9
 @onready var camera: Camera3D = $Camera3D
 
 func _unhandled_input(event: InputEvent) -> void:
 	if get_parent().paused:
+		return
+	if get_parent().equipment.busy:
 		return
 	if event is InputEventMouseMotion:
 		rotation.y -= event.relative.x * mouse_sensitivity
@@ -20,8 +23,14 @@ func _physics_process(delta: float) -> void:
 	if get_parent().paused:
 		return
 	var axis := Input.get_vector("move_left","move_right","move_forward","move_back")
+	if get_parent().equipment.busy:
+		axis = Vector2.ZERO
+	var crouching := Input.is_physical_key_pressed(KEY_CTRL)
+	camera.position.y = lerpf(camera.position.y,crouch_eye_height if crouching else 1.55,1.0-exp(-12*delta))
 	var direction := basis * Vector3(axis.x,0,axis.y)
 	var speed := walk_speed if get_parent().water.position.y < 0.08 else water_speed
+	if crouching:
+		speed *= 0.45
 	velocity.x = direction.x * speed
 	velocity.z = direction.z * speed
 	if not is_on_floor():

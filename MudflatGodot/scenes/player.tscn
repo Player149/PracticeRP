@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://player.gd" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/equipment.tscn" id="equipment"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_u8vuu"]
 radius = 0.3
@@ -32,14 +33,4 @@ shape = SubResource("CapsuleShape3D_u8vuu")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
 current = true
 
-[node name="Shovel" type="Node3D" parent="Camera3D" unique_id=1295379022]
-transform = Transform3D(0.9396926, 0.34202012, 0, -0.34202012, 0.9396926, 0, 0, 0, 1, 0.48, -0.45, -0.8)
-
-[node name="Handle" type="MeshInstance3D" parent="Camera3D/Shovel" unique_id=352333935]
-material_override = SubResource("StandardMaterial3D_3vyb7")
-mesh = SubResource("BoxMesh_g2els")
-
-[node name="Blade" type="MeshInstance3D" parent="Camera3D/Shovel" unique_id=406082896]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.48, 0)
-material_override = SubResource("StandardMaterial3D_qhqgy")
-mesh = SubResource("BoxMesh_dqkch")
+[node name="Equipment" parent="Camera3D" instance=ExtResource("equipment")]

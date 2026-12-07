@@ -86,17 +86,17 @@ text = "채집물 전부 판매"
 [node name="ShovelUpgrade" type="Button" parent="Layout/Shop/Content" unique_id=253747317]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-text = "삽 강화"
+text = "호미 강화"
 
 [node name="BagUpgrade" type="Button" parent="Layout/Shop/Content" unique_id=1391084123]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-text = "가방 +5칸"
+text = "채집통 +5칸"
 
 [node name="NextDay" type="Button" parent="Layout/Shop/Content" unique_id=949452309]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-text = "다음 날 (가방 유지)"
+text = "다음 날 (채집통 유지)"
 
 [node name="Close" type="Button" parent="Layout/Shop/Content" unique_id=379165766]
 custom_minimum_size = Vector2(0, 44)
