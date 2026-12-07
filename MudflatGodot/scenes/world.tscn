@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://terrain_profile.gd" id="profile_script"]
+
 [ext_resource type="PackedScene" path="res://scenes/chunk.tscn" id="chunk"]
 
 [ext_resource type="Shader" path="res://water.gdshader" id="1_nnsk1"]
@@ -66,6 +68,12 @@ subdivide_width = 80
 subdivide_depth = 80
 
 [node name="World" type="Node3D" unique_id=846398780]
+
+[node name="TerrainProfile" type="Marker3D" parent="."]
+script = ExtResource("profile_script")
+position = Vector3(0, 0, 20)
+rotation = Vector3(-0.059928, 0, 0)
+gizmo_extents = 4.0
 
 [node name="Environment" type="WorldEnvironment" parent="." unique_id=1375039800]
 environment = SubResource("Environment_k0juu")

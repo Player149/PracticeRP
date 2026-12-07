@@ -111,14 +111,14 @@ func _new_field() -> void:
 			chunk.get_node("Surface").material_override = _material([Color("84705a"),Color("696459"),Color("647267")][terrain])
 			for j in range(3):
 				var p := Vector3(rng.randf_range(-1.4,1.4),0,rng.randf_range(-1.4,1.4))
-				p.y = chunk.ground_y(chunk.global_position.z+p.z)-chunk.global_position.y
+				p.y = chunk.ground_y(chunk.global_position.z+p.z,chunk.global_position.x+p.x)-chunk.global_position.y
 				if terrain == 1:
 					_sphere(decorations,p+Vector3(0,0.1,0),Vector3(0.4,0.25,0.35),Color("505957"))
 				elif terrain == 2:
 					_box(decorations,p+Vector3(0,0.14,0),Vector3(0.045,0.28,0.08),Color("415f4b"))
 			var spot := chunk.get_node("DigSpot")
 			spot.position = Vector3(rng.randf_range(-1,1),0.06,rng.randf_range(-1,1))
-			spot.position.y = chunk.ground_y(chunk.global_position.z+spot.position.z)-chunk.global_position.y+0.04
+			spot.position.y = chunk.ground_y(chunk.global_position.z+spot.position.z,chunk.global_position.x+spot.position.x)-chunk.global_position.y+0.04
 			spot.show()
 			for child in spot.get_children():
 				if child.name != "Hole":
@@ -165,9 +165,9 @@ func _process(delta: float) -> void:
 	hint.text = "WASD 이동 · Space 점프 · Ctrl 웅크리기 · R 통 확인 · F 매입소 · Esc 일시정지\n밀물까지 %d초" % int(remaining)
 	if not aimed_ground.is_empty():
 		hint.text = "좌클릭 호미질 · 수위 %.2fm · Ctrl 자세 낮추기" % water.position.y
-	if target >= 0 and spots[target].hits >= 3 and spots[target].kind >= 0:
+	if target >= 0 and is_instance_valid(spots[target].creature) and spots[target].kind >= 0:
 		var s: Dictionary = spots[target]
-		hint.text = "%s · %s" % [["진흙 / 게 흔적","자갈 / 조개 흔적","해초 / 낙지 흔적"][s.terrain],"E 줍기" if s.hits >= 3 else "좌클릭 파기 (%d/3)" % s.hits]
+		hint.text = "%s · E 줍기 (흙에 가려져 있으면 더 파세요)" % SPECIES[s.kind]
 	notice_time -= delta
 	notice.visible = notice_time > 0
 	if remaining <= 0 and not equipment.busy:
@@ -197,6 +197,8 @@ func _find_target() -> void:
 
 func _dig() -> void:
 	if equipment.busy or aimed_ground.is_empty():
+		return
+	if terrain_busy():
 		return
 	if player.position.y < water.position.y-0.15:
 		_message("물속은 호미질할 수 없어요.")
@@ -249,6 +251,8 @@ func _apply_dig() -> void:
 		_message("%s 발견! E로 주워주세요." % SPECIES[s.kind])
 
 func _collect() -> void:
+	if terrain_busy():
+		return
 	if equipment.busy or target < 0 or spots[target].kind < 0 or spots[target].taken or not is_instance_valid(spots[target].creature):
 		return
 	if bag.size() >= capacity:
@@ -300,6 +304,12 @@ func _open_shop() -> void:
 	menu.show()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_update_shop()
+
+func terrain_busy() -> bool:
+	for chunk in field.get_children():
+		if chunk.has_method("excavate") and chunk.rebuilding:
+			return true
+	return false
 
 func _update_shop() -> void:
 	shop_text.text = "갯마을 매입소\n보유 %d원 · 채집통 %d/%d\n호미 강화 %d원 / 채집통 확장 %d원\n다음 날에도 미판매 생물은 유지됩니다." % [money,bag.size(),capacity,120+level*100,150+(capacity-10)*20]

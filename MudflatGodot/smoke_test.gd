@@ -25,6 +25,8 @@ func run() -> void:
 	game.action_point = before.position
 	game.action_normal = Vector3.UP
 	game._apply_dig()
+	while game.terrain_busy():
+		await process_frame
 	assert(chunk.active)
 	var kind: int = game.spots[game.action_target].kind
 	assert(kind >= -1)
@@ -34,10 +36,14 @@ func run() -> void:
 	assert(not after.is_empty() and after.position.y < before.position.y-0.15)
 	game.action_point = after.position
 	game._apply_dig()
+	while game.terrain_busy():
+		await process_frame
 	assert(game.spots[game.action_target].kind == kind)
 	# Excavation across a chunk seam must activate both sides.
 	game.action_point = Vector3(2.24,surface,0)
 	game._apply_dig()
+	while game.terrain_busy():
+		await process_frame
 	assert(game.field.get_node("Chunk_5_4").active)
 	print("Voxel rebuild ms: ",chunk.last_rebuild_ms)
 	# Force an exposed fixture to test the inventory/animation pipeline independently.
