@@ -28,7 +28,12 @@ func _physics_process(delta: float) -> void:
 	var crouching := Input.is_physical_key_pressed(KEY_CTRL)
 	camera.position.y = lerpf(camera.position.y,crouch_eye_height if crouching else 1.55,1.0-exp(-12*delta))
 	var direction := basis * Vector3(axis.x,0,axis.y)
-	var speed := walk_speed if get_parent().water.position.y < 0.08 else water_speed
+	var depth: float = get_parent().water.position.y-position.y
+	var speed := walk_speed if depth < 0.1 else water_speed
+	if depth > 0.9:
+		# Retreat toward higher ground remains possible; no invisible water wall.
+		direction.z = maxf(direction.z,0.6)
+		direction.x *= 0.3
 	if crouching:
 		speed *= 0.45
 	velocity.x = direction.x * speed
@@ -36,5 +41,8 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	move_and_slide()
-	position.x = clampf(position.x,-24,24)
-	position.z = clampf(position.z,-24,24)
+	position.x = clampf(position.x,-19.8,19.8)
+	position.z = clampf(position.z,-19.8,24)
+	if position.y < -5.6:
+		position = Vector3(0,0.5,21)
+		velocity = Vector3.ZERO

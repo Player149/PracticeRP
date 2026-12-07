@@ -1,4 +1,6 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://voxel_chunk.gd" id="voxel"]
 
 [sub_resource type="BoxMesh" id="SurfaceMesh"]
 size = Vector3(4.5, 0.035, 4.5)
@@ -14,6 +16,7 @@ height = 1.0
 albedo_color = Color(0.15, 0.17, 0.15, 1)
 
 [node name="Chunk" type="Node3D"]
+script = ExtResource("voxel")
 
 [node name="Decorations" type="Node3D" parent="."]
 

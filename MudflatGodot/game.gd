@@ -18,6 +18,11 @@ var player: CharacterBody3D
 var camera: Camera3D
 var equipment: Node3D
 var action_target := -1
+var dig_point := Vector3.ZERO
+var dig_normal := Vector3.UP
+var aimed_ground := {}
+var action_point := Vector3.ZERO
+var action_normal := Vector3.UP
 var water: MeshInstance3D
 var field: Node3D
 var spots: Array[Dictionary] = []
@@ -34,6 +39,8 @@ var rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	_load_save()
+	$World/Ground.hide()
+	$World/Ground/Body.collision_layer = 0
 	player = $Player
 	camera = $Player/Camera3D
 	equipment = $Player/Camera3D/Equipment
@@ -96,28 +103,29 @@ func _new_field() -> void:
 		for r in range(-4,5):
 			var terrain := rng.randi_range(0,2)
 			var chunk := field.get_node("Chunk_%d_%d" % [q+4,r+4])
+			chunk.reset_ground()
+			chunk.set_meta("spot_index",spots.size())
 			var decorations := chunk.get_node("Decorations")
 			for child in decorations.get_children():
 				child.free()
 			chunk.get_node("Surface").material_override = _material([Color("84705a"),Color("696459"),Color("647267")][terrain])
 			for j in range(3):
 				var p := Vector3(rng.randf_range(-1.4,1.4),0,rng.randf_range(-1.4,1.4))
+				p.y = chunk.ground_y(chunk.global_position.z+p.z)-chunk.global_position.y
 				if terrain == 1:
 					_sphere(decorations,p+Vector3(0,0.1,0),Vector3(0.4,0.25,0.35),Color("505957"))
 				elif terrain == 2:
 					_box(decorations,p+Vector3(0,0.14,0),Vector3(0.045,0.28,0.08),Color("415f4b"))
 			var spot := chunk.get_node("DigSpot")
 			spot.position = Vector3(rng.randf_range(-1,1),0.06,rng.randf_range(-1,1))
+			spot.position.y = chunk.ground_y(chunk.global_position.z+spot.position.z)-chunk.global_position.y+0.04
 			spot.show()
 			for child in spot.get_children():
 				if child.name != "Hole":
 					child.free()
 			var hole := spot.get_node("Hole")
 			hole.scale = Vector3(0.14,0.035,0.14)
-			var kind: int = [1,0,2][terrain]
-			if day >= 3 and rng.randf() < 0.06:
-				kind = 3
-			spots.append({"node":spot,"hole":hole,"kind":kind,"hits":0,"creature":null,"taken":false,"terrain":terrain})
+			spots.append({"node":spot,"hole":hole,"kind":-2,"hits":0,"creature":null,"taken":false,"terrain":terrain,"chunk":chunk})
 	remaining = DAY_SECONDS
 	player.position = Vector3(0,0.5,21)
 	player.velocity = Vector3.ZERO
@@ -148,12 +156,16 @@ func _process(delta: float) -> void:
 	elapsed += delta
 	cooldown = maxf(0,cooldown-delta)
 	remaining = maxf(0,remaining-delta)
-	water.position.y = lerpf(-0.12,0.24,clampf((45.0-remaining)/45.0,0,1))
+	# First half exposes the slope, second half floods it again.
+	var phase := 1.0-remaining/DAY_SECONDS
+	water.position.y = -1.2-1.6*sin(phase*PI) if phase < 0.5 else lerpf(-2.8,0.15,(phase-0.5)*2.0)
 	_find_target()
 	hud.text = "오늘의 갯벌  |  DAY %d\n%d원   ·   채집통 %d/%d   ·   도감 %d/4   ·   호미 Lv.%d" % [day,money,bag.size(),capacity,discovered.size(),level+1]
 	progress.value = remaining/DAY_SECONDS*100.0
 	hint.text = "WASD 이동 · Space 점프 · Ctrl 웅크리기 · R 통 확인 · F 매입소 · Esc 일시정지\n밀물까지 %d초" % int(remaining)
-	if target >= 0:
+	if not aimed_ground.is_empty():
+		hint.text = "좌클릭 호미질 · 수위 %.2fm · Ctrl 자세 낮추기" % water.position.y
+	if target >= 0 and spots[target].hits >= 3 and spots[target].kind >= 0:
 		var s: Dictionary = spots[target]
 		hint.text = "%s · %s" % [["진흙 / 게 흔적","자갈 / 조개 흔적","해초 / 낙지 흔적"][s.terrain],"E 줍기" if s.hits >= 3 else "좌클릭 파기 (%d/3)" % s.hits]
 	notice_time -= delta
@@ -165,6 +177,11 @@ func _process(delta: float) -> void:
 
 func _find_target() -> void:
 	target = -1
+	var query := PhysicsRayQueryParameters3D.create(camera.global_position,camera.global_position-camera.global_basis.z*3.2)
+	query.exclude = [player.get_rid()]
+	aimed_ground = get_world_3d().direct_space_state.intersect_ray(query)
+	if not aimed_ground.is_empty() and not aimed_ground.collider.has_meta("chunk"):
+		aimed_ground = {}
 	var best := 0.91
 	for i in range(spots.size()):
 		var s: Dictionary = spots[i]
@@ -179,29 +196,48 @@ func _find_target() -> void:
 			target = i
 
 func _dig() -> void:
-	if target < 0 or cooldown > 0 or equipment.busy:
+	if equipment.busy or aimed_ground.is_empty():
 		return
-	var s: Dictionary = spots[target]
-	if s.hits >= 3:
+	if player.position.y < water.position.y-0.15:
+		_message("물속은 호미질할 수 없어요.")
 		return
-	action_target = target
+	action_target = aimed_ground.collider.get_meta("chunk").get_meta("spot_index")
+	action_point = aimed_ground.position
+	action_normal = aimed_ground.normal
 	equipment.play_action("hoe",1+level*0.25)
 
 func _apply_dig() -> void:
 	if action_target < 0 or action_target >= spots.size():
 		return
-	var s: Dictionary = spots[action_target]
-	if s.hits >= 3 or s.taken:
+	var center := action_point-action_normal*0.18
+	var changed: Array[Node] = []
+	for chunk in field.get_children():
+		if not chunk.has_method("excavate"):
+			continue
+		if absf(center.x-chunk.global_position.x) < 2.8 and absf(center.z-chunk.global_position.z) < 2.8:
+			if chunk.excavate(center,0.48):
+				changed.append(chunk)
+	for chunk in changed:
+		chunk.rebuild()
+	if changed.is_empty():
 		return
+	var s: Dictionary = spots[action_target]
+	if s.kind == -2:
+		# One result per region per day, including an empty result.
+		var roll := rng.randf()
+		s.kind = -1 if roll < 0.35 else [1,0,2][s.terrain]
+		if day >= 3 and roll > 0.97:
+			s.kind = 3
+		s.node.global_position = action_point-Vector3(0,0.3,0)
+		s.hole.hide()
 	s.hits += 1
-	s.hole.scale = Vector3(0.14+s.hits*0.16,0.035,0.14+s.hits*0.16)
 	for i in range(7):
 		var dirt := _sphere(field,s.node.global_position,Vector3.ONE*0.075,Color("63503c"))
 		var tween := create_tween()
 		tween.tween_property(dirt,"position",dirt.position+Vector3(rng.randf_range(-0.6,0.6),0.6,rng.randf_range(-0.6,0.6)),0.15)
 		tween.tween_property(dirt,"position:y",0.04,0.2)
 		tween.tween_callback(dirt.queue_free)
-	if s.hits == 3:
+	if s.hits >= 1 and s.kind >= 0 and not s.taken and not is_instance_valid(s.creature):
 		var creature := Node3D.new()
 		s.node.add_child(creature)
 		_sphere(creature,Vector3(0,0.12,0),Vector3(0.32,0.2,0.27),COLORS[s.kind])
@@ -213,10 +249,16 @@ func _apply_dig() -> void:
 		_message("%s 발견! E로 주워주세요." % SPECIES[s.kind])
 
 func _collect() -> void:
-	if equipment.busy or target < 0 or spots[target].hits < 3 or spots[target].taken:
+	if equipment.busy or target < 0 or spots[target].kind < 0 or spots[target].taken or not is_instance_valid(spots[target].creature):
 		return
 	if bag.size() >= capacity:
 		_message("채집통이 가득 찼어요. 매입소에서 비워주세요.")
+		return
+	var destination: Vector3 = spots[target].node.global_position+Vector3(0,0.12,0)
+	var query := PhysicsRayQueryParameters3D.create(camera.global_position,destination)
+	query.exclude = [player.get_rid()]
+	if not get_world_3d().direct_space_state.intersect_ray(query).is_empty():
+		_message("아직 흙에 가려져 있어요. 주변을 더 걷어내세요.")
 		return
 	action_target = target
 	equipment.play_action("pickup")
