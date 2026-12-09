@@ -62,7 +62,8 @@ func _physics_process(delta: float) -> void:
 	var crouching := Input.is_physical_key_pressed(KEY_CTRL)
 	camera.position.y = lerpf(camera.position.y,crouch_eye_height if crouching else 1.55,1.0-exp(-12*delta))
 	var direction := basis * Vector3(axis.x,0,axis.y)
-	var depth: float = get_parent().water.position.y-position.y
+	var sea = get_parent().water
+	var depth: float = sea.position.y - position.y if sea.connected_at(global_position) else 0.0
 	var speed := walk_speed if depth < 0.1 else water_speed
 	if depth > 0.9:
 		# Retreat toward higher ground remains possible; no invisible water wall.
@@ -77,8 +78,8 @@ func _physics_process(delta: float) -> void:
 	var stepped := _try_step(Vector3(velocity.x,0,velocity.z)*delta)
 	if not stepped:
 		move_and_slide()
-	position.x = clampf(position.x,-19.8,19.8)
-	position.z = clampf(position.z,-19.8,24)
+	position.x = clampf(position.x,-23.7,23.7)
+	position.z = clampf(position.z,-23.7,24)
 	if position.y < -5.6:
 		position = Vector3(0,0.5,21)
 		velocity = Vector3.ZERO

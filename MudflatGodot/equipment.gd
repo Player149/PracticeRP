@@ -72,7 +72,7 @@ func refresh_contents(kinds: Array[int]) -> void:
 		child.free()
 	# Small representative sample, not a mesh per stored item.
 	for i in range(mini(kinds.size(),6)):
-		var item: Node3D = game.CREATURE_SCENES[kinds[i]].instantiate()
+		var item: Node3D = game.catches.model_for(kinds[i])
 		$LeftHand/Bucket/Contents.add_child(item)
 		item.scale = Vector3.ONE*0.36
 		var angle := float(i)*2.4
