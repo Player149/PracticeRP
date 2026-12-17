@@ -1,15 +1,37 @@
 [gd_scene format=3 uid="uid://2wap0283yk0r"]
 
+[ext_resource type="Script" uid="uid://cc8n3086pvl18" path="res://main.gd" id="1_0xm2m"]
+[ext_resource type="PackedScene" uid="uid://ceuu150fmggvr" path="res://player.tscn" id="1_ig7tw"]
+[ext_resource type="PackedScene" uid="uid://defdm2qdva75q" path="res://Mob.tscn" id="2_h2yge"]
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_mks8r"]
 size = Vector3(60, 2, 60)
 
 [sub_resource type="BoxMesh" id="BoxMesh_mks8r"]
 size = Vector3(60, 2, 60)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mks8r"]
+albedo_color = Color(0.97344357, 0.57652944, 0.17559975, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_mks8r"]
+material = SubResource("StandardMaterial3D_mks8r")
+
+[sub_resource type="Curve3D" id="Curve3D_ig7tw"]
+closed = true
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -14.052483, 0, 15.97903, 0, 0, 0, 0, 0, 0, 14.052483, 0, 16.205683, 0, 0, 0, 0, 0, 0, 14.165802, 0, -14.052482, 0, 0, 0, 0, 0, 0, -14.052483, 0, -13.939155),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
 [node name="Main" type="Node" unique_id=2131099801]
+script = ExtResource("1_0xm2m")
+mob_scene = ExtResource("2_h2yge")
 
 [node name="Ground" type="StaticBody3D" parent="." unique_id=599717558]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+collision_layer = 4
+collision_mask = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Ground" unique_id=1631583713]
 shape = SubResource("BoxShape3D_mks8r")
@@ -20,3 +42,44 @@ mesh = SubResource("BoxMesh_mks8r")
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=160498045]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 6, 0)
 shadow_enabled = true
+
+[node name="CameraPivot" type="Marker3D" parent="." unique_id=2080502211]
+transform = Transform3D(1, 0, 0, 0, 0.70710677, 0.70710677, 0, -0.70710677, 0.70710677, 0, 0, 0)
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot" unique_id=2008356203]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 19)
+projection = 1
+size = 19.0
+
+[node name="Player" parent="." unique_id=1265517513 instance=ExtResource("1_ig7tw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3436079, 0.023889542, 0.42876816)
+
+[node name="Cylinders" type="Node3D" parent="." unique_id=439731095]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Cylinders" unique_id=1675145803]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -14)
+mesh = SubResource("CylinderMesh_mks8r")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="Cylinders" unique_id=423673513]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 16)
+mesh = SubResource("CylinderMesh_mks8r")
+
+[node name="MeshInstance3D3" type="MeshInstance3D" parent="Cylinders" unique_id=2125082543]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -14)
+mesh = SubResource("CylinderMesh_mks8r")
+
+[node name="MeshInstance3D4" type="MeshInstance3D" parent="Cylinders" unique_id=1201695917]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 16)
+mesh = SubResource("CylinderMesh_mks8r")
+
+[node name="SpawnPath" type="Path3D" parent="." unique_id=1669011301]
+curve = SubResource("Curve3D_ig7tw")
+
+[node name="SpawnLocation" type="PathFollow3D" parent="SpawnPath" unique_id=193698158]
+transform = Transform3D(-0.0080643175, 0, -0.99996394, 0, 1, 0, 0.99996394, 0, -0.0080643175, -14.052483, 0, 15.97903)
+
+[node name="Timer" type="Timer" parent="." unique_id=1507868832]
+wait_time = 0.5
+autostart = true
+
+[connection signal="timeout" from="Timer" to="." method="_on_mob_timer_timeout"]

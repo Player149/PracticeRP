@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://defdm2qdva75q"]
+
+[ext_resource type="PackedScene" uid="uid://bicorb7we351t" path="res://art/mob.glb" id="1_584jx"]
+[ext_resource type="Script" uid="uid://dyvdnrvh3t3u" path="res://mob.gd" id="1_r6b5h"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mks8r"]
+size = Vector3(1.8806152, 0.6900635, 1.9160156)
+
+[node name="Mob" type="CharacterBody3D" unique_id=964456531 groups=["mob"]]
+collision_layer = 2
+script = ExtResource("1_r6b5h")
+
+[node name="Pivot" type="Node3D" parent="." unique_id=562692227]
+
+[node name="mob" parent="Pivot" unique_id=1274481094 instance=ExtResource("1_584jx")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=778757899]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32708693, 0)
+shape = SubResource("BoxShape3D_mks8r")
+
+[node name="VisibleOnScreenNotifier3D" type="VisibleOnScreenNotifier3D" parent="." unique_id=393698118]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.31118584, 0.28724837)
+aabb = AABB(-1.2154891, -0.6482327, -1.7035987, 2.4309783, 1.2964654, 3.4071975)
+
+[connection signal="screen_exited" from="VisibleOnScreenNotifier3D" to="." method="_on_visible_on_screen_notifier_3d_screen_exited"]
